@@ -1,8 +1,25 @@
-spring.application.name: love-msg
-server.port: 8013
-logging.file.path: log
-logging.level.com.xiake: info
-logging.level.root: error
+spring:
+  application:
+    name: love-msg
+  datasource:
+    url: jdbc:mysql://localhost:3306/love_msg?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+server:
+  port: 8013
+
+logging:
+  file:
+    path: log
+  level:
+    com.xiake: info
+    root: error
+
 #微信公众号信息
 wx.mp.appId:
 wx.mp.secret:
