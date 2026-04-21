@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暖心聊天 - 安慰与陪伴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 80vh;
+            max-height: 700px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .emotion-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-left: 10px;
+        }
+
+        .message.system .message-avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-right: 10px;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.system .message-bubble {
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        .message.system .message-time {
+            text-align: left;
+        }
+
+        .emotion-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .emotion-tag.angry { background: #ff6b6b; color: white; }
+        .emotion-tag.sad { background: #4ecdc4; color: white; }
+        .emotion-tag.disappointed { background: #ffe66d; color: #333; }
+        .emotion-tag.anxious { background: #a8e6cf; color: #333; }
+        .emotion-tag.happy { background: #ff9ff3; color: white; }
+        .emotion-tag.neutral { background: #f1f2f6; color: #333; }
+
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #messageInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: #f0f0f0;
+            border-color: #667eea;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 18px;
+            background: white;
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .typing-indicator.show {
+            display: inline-block;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .clear-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-header {
+            position: relative;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+        }
+
+        .welcome-message h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .welcome-message p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>💕 暖心聊天</h1>
+            <p>当你难过、生气或需要陪伴时，我在这里</p>
+            <div class="emotion-indicator" id="emotionIndicator">
+                情感状态: <span id="currentEmotion">中性</span>
+            </div>
+            <button class="clear-btn" onclick="clearChat()">清空对话</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h3>👋 欢迎使用暖心聊天</h3>
+                <p>当你与关心的人吵架或心情不好时，<br>可以在这里模拟对话，我会根据你的情绪<br>提供最合适的安慰话语。</p>
+                <p style="margin-top: 15px; color: #999;">试着发送一些表达情绪的话，比如：<br>"我好生气"、"我很难过"、"我很失望"</p>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="sendQuickMessage('我好生气')">😠 我好生气</button>
+                <button class="quick-btn" onclick="sendQuickMessage('我很难过')">😢 我很难过</button>
+                <button class="quick-btn" onclick="sendQuickMessage('我很失望')">😔 我很失望</button>
+                <button class="quick-btn" onclick="sendQuickMessage('我好担心')">😟 我好担心</button>
+                <button class="quick-btn" onclick="sendQuickMessage('我今天好开心')">😊 我好开心</button>
+            </div>
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="输入你的心情或想说的话..." onkeypress="handleKeyPress(event)">
+                <button id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let currentEmotion = '中性';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+        });
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function getEmotionText(emotionCode) {
+            const emotionMap = {
+                'angry': '生气',
+                'sad': '难过',
+                'disappointed': '失望',
+                'anxious': '焦虑',
+                'happy': '开心',
+                'neutral': '中性'
+            };
+            return emotionMap[emotionCode] || '中性';
+        }
+
+        function getEmotionClass(emotionCode) {
+            return emotionCode || 'neutral';
+        }
+
+        function createMessageElement(message, emotionType) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.type === 'user' ? 'user' : 'system'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = message.type === 'user' ? '👤' : '💝';
+
+            const contentWrapper = document.createElement('div');
+            contentWrapper.style.maxWidth = '70%';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            let content = message.content;
+            if (emotionType && emotionType !== 'neutral') {
+                const emotionText = getEmotionText(emotionType);
+                const emotionClass = getEmotionClass(emotionType);
+                content += `<span class="emotion-tag ${emotionClass}">检测到: ${emotionText}</span>`;
+            }
+            bubble.innerHTML = content;
+
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = formatTime(message.timestamp);
+
+            contentWrapper.appendChild(bubble);
+            contentWrapper.appendChild(time);
+
+            if (message.type === 'user') {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(contentWrapper);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(contentWrapper);
+            }
+
+            return messageDiv;
+        }
+
+        function createTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator show';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function updateEmotionIndicator(emotionType) {
+            currentEmotion = getEmotionText(emotionType);
+            document.getElementById('currentEmotion').textContent = currentEmotion;
+        }
+
+        function removeWelcomeMessage() {
+            const welcome = document.querySelector('.welcome-message');
+            if (welcome) {
+                welcome.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            input.value = '';
+            sendBtn.disabled = true;
+
+            removeWelcomeMessage();
+
+            const userMessage = {
+                id: Date.now(),
+                sender: '用户',
+                content: message,
+                timestamp: new Date().toISOString(),
+                type: 'user'
+            };
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.appendChild(createMessageElement(userMessage, null));
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const analyzeResponse = await fetch(`${API_BASE}/chat/analyze?text=${encodeURIComponent(message)}`, {
+                    method: 'POST'
+                });
+                const analyzeResult = await analyzeResponse.json();
+                
+                let emotionType = 'neutral';
+                if (analyzeResult.code === '0000' && analyzeResult.data) {
+                    emotionType = analyzeResult.data.emotionType || 'neutral';
+                    updateEmotionIndicator(emotionType);
+                }
+
+                createTypingIndicator();
+
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                const sendResponse = await fetch(`${API_BASE}/chat/send?message=${encodeURIComponent(message)}`, {
+                    method: 'POST'
+                });
+                const sendResult = await sendResponse.json();
+
+                removeTypingIndicator();
+
+                if (sendResult.code === '0000' && sendResult.data) {
+                    chatMessages.appendChild(createMessageElement(sendResult.data, null));
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                } else {
+                    console.error('发送消息失败:', sendResult.msg);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                console.error('发送消息出错:', error);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        async function loadChatHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/chat/history`);
+                const result = await response.json();
+                
+                if (result.code === '0000' && result.data && result.data.length > 0) {
+                    removeWelcomeMessage();
+                    const chatMessages = document.getElementById('chatMessages');
+                    result.data.forEach(msg => {
+                        chatMessages.appendChild(createMessageElement(msg, null));
+                    });
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            } catch (error) {
+                console.error('加载聊天历史出错:', error);
+            }
+        }
+
+        async function clearChat() {
+            if (confirm('确定要清空聊天历史吗？')) {
+                try {
+                    await fetch(`${API_BASE}/chat/clear`, { method: 'POST' });
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.innerHTML = `
+                        <div class="welcome-message">
+                            <h3>👋 欢迎使用暖心聊天</h3>
+                            <p>当你与关心的人吵架或心情不好时，<br>可以在这里模拟对话，我会根据你的情绪<br>提供最合适的安慰话语。</p>
+                            <p style="margin-top: 15px; color: #999;">试着发送一些表达情绪的话，比如：<br>"我好生气"、"我很难过"、"我很失望"</p>
+                        </div>
+                    `;
+                    updateEmotionIndicator('neutral');
+                } catch (error) {
+                    console.error('清空聊天历史出错:', error);
+                }
+            }
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
